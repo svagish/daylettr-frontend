@@ -17,6 +17,10 @@ import { useVisitor } from "../hooks/useVisitor"
 import { useTheme } from "../hooks/useTheme"
 import { useStreak } from "../hooks/useStreak"
 import { useWordsToday } from "../hooks/useWordsToday"
+import { useMood } from "../hooks/useMood"
+import { usePositiveVibes } from "../hooks/usePositiveVibes"
+import { useMostInspiring } from "../hooks/useMostInspiring"
+import { useFeelingsToday } from "../hooks/useFeelingsToday"
 import { useState, useEffect } from "react"
 import { Cooldown } from "./Cooldown"
 import { RevealNote } from "./RevealNote"
@@ -31,6 +35,10 @@ export const DaylettrPage = () => {
     const { isDark, toggleTheme } = useTheme()
     const { streak, refresh: refreshStreak } = useStreak(visitorId)
     const { wordsToday, refresh: refreshWordsToday } = useWordsToday()
+    const { mood } = useMood()
+    const { vibes } = usePositiveVibes()
+    const { inspiring, loading: inspiringLoading, notFound: inspiringNotFound } = useMostInspiring()
+    const { feelings } = useFeelingsToday()
     const [view, setView] = useState("") // "" | "landing" | "reading" | "writing" | "cooldown" | "yesterday" | "collection"
     const [note, setNote] = useState(null)
     const [rating, setRating] = useState(50)
@@ -156,8 +164,7 @@ export const DaylettrPage = () => {
     }
 
     return (
-        <div className="min-h-screen bg-white dark:bg-gray-950 text-black dark:text-white transition-colors duration-300">
-            <Header onOpenCollection={goToCollection} streak={streak} />
+        <div className="min-h-screen bg-white dark:bg-[#121212] text-black dark:text-white transition-colors duration-300">            <Header onOpenCollection={goToCollection} streak={streak} mood={mood} />
             {view === "yesterday" || view === "collection" ? (
                     <AnimatePresence mode="wait">
                         {view === "yesterday" ? (
@@ -196,7 +203,9 @@ export const DaylettrPage = () => {
                                                 onToggle={toggleTheme}
                                             />
                                             <FeaturedNote
-                                                note={"test"}
+                                                note={inspiring}
+                                                loading={inspiringLoading}
+                                                notFound={inspiringNotFound}
                                                 onClickAdd={() => {}}
                                                 onClickRemove={() => {}}
                                             />
@@ -233,7 +242,20 @@ export const DaylettrPage = () => {
 
                                 {view === "cooldown" && (
                                     <PageTransition key="cooldown">
-                                        <Cooldown onYesterday={goToYesterday} lastPostedAt={lastPostedAt} reason={cooldownReason} streak={streak?.currentStreak ?? 0} wordsShared={wordsToday}/>
+                                        <Cooldown
+                                            onYesterday={goToYesterday}
+                                            lastPostedAt={lastPostedAt}
+                                            reason={cooldownReason}
+                                            streak={streak?.currentStreak ?? 0}
+                                            wordsShared={wordsToday}
+                                            stats={{
+                                                positiveVibes: vibes ? vibes.vibeLevel * 20 : null,
+                                                feelings: feelings?.count ?? null
+                                            }}
+                                            inspiring={inspiring}
+                                            inspiringLoading={inspiringLoading}
+                                            inspiringNotFound={inspiringNotFound}
+                                        />
                                     </PageTransition>
                                 )}
                             </main>

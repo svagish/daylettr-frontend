@@ -1,12 +1,59 @@
 import { useState } from "react"
 
-export const FeaturedNote = ({ note, onClickAdd, onClickRemove }) => {
-    if (!note) return null
+export const FeaturedNote = ({
+    note,
+    loading = false,
+    notFound = false,
+    onClickAdd,
+    onClickRemove
+}) => {
     const [isCollectionClicked, setIsCollectionClicked] = useState(false)
+
+    if (!note) {
+        if (loading) {
+            return (
+                <div className="mt-4 w-full max-w-md">
+                    <div className="bg-yellow-50 dark:bg-yellow-900/10 border border-yellow-100 dark:border-yellow-900/30 rounded-2xl p-4 shadow-sm">
+                        <div className="flex items-center gap-2 mb-4">
+                            <span>🏆</span>
+                            <span className="text-xs font-semibold tracking-widest text-amber-700 uppercase">
+                                Yesterday's Most Inspiring Note
+                            </span>
+                        </div>
+                        <p className="font-serif text-lg text-zinc-400 dark:text-zinc-500 leading-relaxed italic animate-pulse">
+                            Loading yesterday's inspiring note…
+                        </p>
+                    </div>
+                </div>
+            )
+        }
+        if (notFound) {
+            return (
+                <div className="mt-4 w-full max-w-md">
+                    <div className="bg-yellow-50 dark:bg-yellow-900/10 border border-yellow-100 dark:border-yellow-900/30 rounded-2xl p-4 shadow-sm">
+                        <div className="flex items-center gap-2 mb-4">
+                            <span>🏆</span>
+                            <span className="text-xs font-semibold tracking-widest text-amber-700 uppercase">
+                                Yesterday's Most Inspiring Note
+                            </span>
+                        </div>
+                        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                            No notes yet yesterday.
+                        </p>
+                    </div>
+                </div>
+            )
+        }
+        return null
+    }
+
     return (
         <div className="mt-4 w-full max-w-md ">
             <div className="bg-yellow-50 dark:bg-yellow-900/10 border border-yellow-100 dark:border-yellow-900/30 rounded-2xl p-4 shadow-sm">
-                <div className="flex items-center gap-2 mb-4">
+                <div
+                    className="flex items-center gap-2 mb-4"
+                    title={note.reason}
+                >
                     <span>🏆</span>
                     <span className="text-xs font-semibold tracking-widest text-amber-700 uppercase">
                         Yesterday's Most Inspiring Note
@@ -14,9 +61,7 @@ export const FeaturedNote = ({ note, onClickAdd, onClickRemove }) => {
                 </div>
                 <p className="font-serif text-lg text-zinc-800 dark:text-zinc-200 leading-relaxed italic mb-4">
                     "
-                    {
-                        "True confidence is rooted in knowing your worth, not in seeking approval. Confidence begins where comparison ends."
-                    }
+                    {note.content}
                     "
                 </p>
                 <div className="flex justify-end gap-1 mt-4">

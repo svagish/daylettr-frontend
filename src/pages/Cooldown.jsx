@@ -35,7 +35,7 @@ function useCountdown(lastPostedAt) {
     return timeLeft
 }
 
-export const Cooldown = ({ streak = 0, stats, wordsShared, onYesterday, lastPostedAt, reason = "existing" }) => {
+export const Cooldown = ({ streak = 0, stats, wordsShared, onYesterday, lastPostedAt, reason = "existing", inspiring, inspiringLoading = false, inspiringNotFound = false }) => {
     const timeLeft = useCountdown(lastPostedAt)
 
     const heading =
@@ -82,7 +82,7 @@ export const Cooldown = ({ streak = 0, stats, wordsShared, onYesterday, lastPost
             <div className="grid grid-cols-2 gap-3 w-full">
                 <div className="border border-gray-200 dark:border-gray-700 rounded-xl p-3 text-center">
                     <p className="text-xl font-bold text-gray-900 dark:text-white">
-                        {stats?.positiveVibes ?? "67"}%
+                        {stats?.positiveVibes ?? "–"}%
                     </p>
                     <p className="text-xs text-gray-400 tracking-widest uppercase mt-1">
                         Positive Vibes Today
@@ -91,10 +91,10 @@ export const Cooldown = ({ streak = 0, stats, wordsShared, onYesterday, lastPost
 
                 <div className="border border-gray-200 dark:border-gray-700 rounded-xl p-3 text-center">
                     <p className="text-xl font-bold text-gray-900 dark:text-white">
-                        {stats?.turnedPositive ?? "100"}%
+                        {stats?.feelings ?? "–"}
                     </p>
                     <p className="text-xs text-gray-400 tracking-widest uppercase mt-1">
-                        Turned Negative to Positive
+                        Different Feelings Today
                     </p>
                 </div>
 
@@ -108,7 +108,11 @@ export const Cooldown = ({ streak = 0, stats, wordsShared, onYesterday, lastPost
                 </div>
             </div>
 
-            <FeaturedNote note={"test"} />
+            <FeaturedNote
+                note={inspiring}
+                loading={inspiringLoading}
+                notFound={inspiringNotFound}
+            />
 
             <button
                 onClick={onYesterday}

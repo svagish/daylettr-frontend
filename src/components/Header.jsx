@@ -3,7 +3,7 @@
 //   recentDays: [{ date, posted, messagesPosted }]  // 7 entries, oldest->newest
 // }
 
-export const Header = ({ onOpenCollection, streak }) => {
+export const Header = ({ onOpenCollection, streak, mood }) => {
     const recentDays = streak?.recentDays ?? []
 
     return (
@@ -120,16 +120,19 @@ export const Header = ({ onOpenCollection, streak }) => {
             )}
 
             <header className="w-full px-6 py-4 flex justify-center items-center">
-                <div className="flex flex-col items-center">
+                <div className="flex flex-col items-center" title={mood?.summary || undefined}>
                     <span className="text-xs tracking-widest text-gray-400 uppercase">
                         Internet Mood Today
                     </span>
-                    <div className="flex items-center gap-1">
-                        <span className="w-2 h-2 rounded-full bg-gray-800 dark:bg-gray-200 inline-block" />
-                        <span className="text-sm italic text-gray-700 dark:text-gray-300">
-                            Calm
-                        </span>
+                    <div className="relative w-28 h-1.5 rounded-full bg-gray-200 dark:bg-gray-700 mt-2 mb-1">
+                        <span
+                            className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-gray-800 dark:bg-gray-200 transition-all duration-500"
+                            style={{ left: `${mood?.positivityScore ?? 50}%` }}
+                        />
                     </div>
+                    <span className="text-sm italic text-gray-700 dark:text-gray-300">
+                        {mood?.moodLabel ?? "Calm"}
+                    </span>
                 </div>
             </header>
         </>
