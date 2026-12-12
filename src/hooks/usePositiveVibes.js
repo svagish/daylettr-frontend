@@ -3,8 +3,13 @@ import { getPositiveVibes } from "../api/aiService"
 import { readAiCache, writeAiCache } from "../api/aiCache"
 
 export const usePositiveVibes = () => {
-    const [vibes, setVibes] = useState(null)
-    const [loading, setLoading] = useState(true)
+    // Lazy-init from the per-day cache: on a warm visit the value is present
+    // on the very first render, so the UI paints the number instantly with no
+    // loading flash.
+    const [vibes, setVibes] = useState(() => readAiCache("positive-vibes"))
+    const [loading, setLoading] = useState(
+        () => readAiCache("positive-vibes") == null
+    )
 
     const refresh = useCallback(async () => {
         // Cached for this visitor for today: no API call, no loading flicker.

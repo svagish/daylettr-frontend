@@ -3,8 +3,15 @@ import { getYesterdayMostInspiring } from "../api/aiService"
 import { readAiCache, writeAiCache } from "../api/aiCache"
 
 export const useMostInspiring = () => {
-    const [inspiring, setInspiring] = useState(null)
-    const [loading, setLoading] = useState(true)
+    // Lazy-init from the per-day cache: on a warm visit the note is present on
+    // the very first render, so the UI paints it instantly with no loading
+    // flash. (A 404 is never cached, so notFound can't come from the cache.)
+    const [inspiring, setInspiring] = useState(() =>
+        readAiCache("most-inspiring")
+    )
+    const [loading, setLoading] = useState(
+        () => readAiCache("most-inspiring") == null
+    )
     const [notFound, setNotFound] = useState(false)
 
     const refresh = useCallback(async () => {

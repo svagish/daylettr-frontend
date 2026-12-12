@@ -1,21 +1,16 @@
 import { motion } from "framer-motion";
+import { durations, eases, variants } from "../utils/motion";
 
-// variants define the 3 animation states
-// you can tweak these values to change the feel
-const variants = {
-  initial: { opacity: 0, y: 16 },   // starts slightly below, invisible
-  animate: { opacity: 1, y: 0 },    // settles into place, fully visible
-  exit:    { opacity: 0, y: -16 },  // slides up and fades out
-};
-
+// The app's whole-page transition. All tokens/variants live in
+// src/utils/motion.js so every surface shares one motion system.
 export const PageTransition = ({ children })=> {
   return (
     <motion.div
-      variants={variants}
+      variants={variants.page}
       initial="initial"
       animate="animate"
       exit="exit"
-      transition={{ duration: 0.4, ease: "easeInOut" }}
+      transition={{ duration: durations.slow, ease: eases.inOut }}
     >
       {children}
     </motion.div>
