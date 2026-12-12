@@ -1,5 +1,10 @@
+
 import { useEffect, useState } from "react"
+import { motion, AnimatePresence } from "framer-motion"
 import { FeaturedNote } from "../components/FeaturedNote"
+import { usePositiveVibes } from "../hooks/usePositiveVibes"
+import { useFeelingsToday } from "../hooks/useFeelingsToday"
+import { useMostInspiring } from "../hooks/useMostInspiring"
 
 // derives "HH:MM:SS" for lastPostedAt + 6 hours; "" if no timestamp
 function computeTimeLeft(lastPostedAt) {
@@ -35,8 +40,36 @@ function useCountdown(lastPostedAt) {
     return timeLeft
 }
 
-export const Cooldown = ({ streak = 0, stats, wordsShared, onYesterday, lastPostedAt, reason = "existing", inspiring, inspiringLoading = false, inspiringNotFound = false }) => {
+// Crossfade/slide for a stat value: the placeholder ("–", "…") and the real
+// value share one box, so the card never shifts while the number settles in.
+// Snappier than PageTransition's 0.4s because these are inline numbers.
+function AnimatedValue({ value, placeholder = "–", widthClass = "" }) {
+    return (
+        <p className={`text-xl font-bold text-gray-900 dark:text-white ${widthClass}`}>
+            <AnimatePresence mode="wait">
+                <motion.span
+                    key={value}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.25, ease: "easeOut" }}
+                    className="inline-block"
+                >
+                    {value}
+                </motion.span>
+            </AnimatePresence>
+        </p>
+    )
+}
+
+export const Cooldown = ({ streak = 0, wordsShared, onYesterday, lastPostedAt, reason = "existing" }) => {
     const timeLeft = useCountdown(lastPostedAt)
+    // Cooldown-page metrics: fetched here (not the parent) so the page shows
+    // community stats. Each hook serves the visitor's cached value for today
+    // first — a reload makes no API call and shows the identical number.
+    const { vibes } = usePositiveVibes()
+    const { feelings } = useFeelingsToday()
+    const { inspiring, loading: inspiringLoading, notFound: inspiringNotFound } = useMostInspiring()
 
     const heading =
         reason === "posted"
@@ -80,28 +113,32 @@ export const Cooldown = ({ streak = 0, stats, wordsShared, onYesterday, lastPost
             </div>
 
             <div className="grid grid-cols-2 gap-3 w-full">
-                <div className="border border-gray-200 dark:border-gray-700 rounded-xl p-3 text-center">
-                    <p className="text-xl font-bold text-gray-900 dark:text-white">
-                        {stats?.positiveVibes ?? "–"}%
-                    </p>
+                <div
+                    className="border border-gray-200 dark:border-gray-700 rounded-xl p-3 text-center"
+                    title={vibes?.message || undefined}
+                >
+                    <AnimatedValue value={vibes ? `${vibes.vibeLevel * 20}%` : "–"} />
                     <p className="text-xs text-gray-400 tracking-widest uppercase mt-1">
                         Positive Vibes Today
                     </p>
                 </div>
 
-                <div className="border border-gray-200 dark:border-gray-700 rounded-xl p-3 text-center">
-                    <p className="text-xl font-bold text-gray-900 dark:text-white">
-                        {stats?.feelings ?? "–"}
-                    </p>
+                <div
+                    className="border border-gray-200 dark:border-gray-700 rounded-xl p-3 text-center"
+                    title={
+                        feelings && feelings.feelings.length
+                            ? feelings.feelings.join(", ")
+                            : undefined
+                    }
+                >
+                    <AnimatedValue value={feelings?.count ?? "–"} />
                     <p className="text-xs text-gray-400 tracking-widest uppercase mt-1">
                         Different Feelings Today
                     </p>
                 </div>
 
                 <div className="col-span-2 border border-gray-200 dark:border-gray-700 rounded-xl p-3 text-center">
-                    <p className="text-xl font-bold text-gray-900 dark:text-white">
-                        {wordsShared ?? "…"}
-                    </p>
+                    <AnimatedValue value={wordsShared ?? "…"} />
                     <p className="text-xs text-gray-400 tracking-widest uppercase mt-1">
                         Words Shared by the Community Today
                     </p>

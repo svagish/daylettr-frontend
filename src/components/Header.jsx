@@ -1,10 +1,13 @@
+import { useMood } from "../hooks/useMood"
+
 // streak (optional): {
 //   currentStreak, longestStreak, postedToday, totalMessagesPosted,
 //   recentDays: [{ date, posted, messagesPosted }]  // 7 entries, oldest->newest
 // }
 
-export const Header = ({ onOpenCollection, streak, mood }) => {
+export const Header = ({ onOpenCollection, streak }) => {
     const recentDays = streak?.recentDays ?? []
+    const { mood } = useMood()
 
     return (
         <>
