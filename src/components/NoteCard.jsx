@@ -1,9 +1,23 @@
+import { motion } from "framer-motion"
 import { Trash2 } from "lucide-react"
+import { durations, eases, variants } from "../utils/motion"
 
 // badge can be "most_inspiring", "highly_rated", or null
-export const NoteCard = ({ note, onDelete }) => {
+// index: position in the list, used for a small staggered cascade-in.
+export const NoteCard = ({ note, onDelete, index = 0 }) => {
     return (
-        <div className="border border-gray-200 dark:border-gray-700 rounded-2xl p-5 break-inside-avoid mb-4 relative">
+        <motion.div
+            variants={variants.rise}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            transition={{
+                duration: durations.normal,
+                ease: eases.out,
+                delay: Math.min(index * 0.05, 0.3),
+            }}
+            className="border border-gray-200 dark:border-gray-700 rounded-2xl p-5 break-inside-avoid mb-4 relative"
+        >
             {onDelete && (
                 <button
                     className="absolute middle-3 right-3 p-1 rounded-full text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition-colors"
@@ -17,6 +31,6 @@ export const NoteCard = ({ note, onDelete }) => {
             <p className="text-sm leading-relaxed text-gray-800 dark:text-gray-200">
                 {note.content}
             </p>
-        </div>
+        </motion.div>
     )
 }
