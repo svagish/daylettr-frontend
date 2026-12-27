@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react"
 import { NoteCard } from "../components/NoteCard"
-import { ContentSwap, SkeletonBlock } from "../components/ContentSwap"
 import { getCollection, removeFromCollection } from "../api/collectionService"
 
 export const CollectionNotes = ({ onBack }) => {
@@ -60,45 +59,40 @@ export const CollectionNotes = ({ onBack }) => {
                 </h2>
             </div>
 
-            <ContentSwap
-                loading={loading}
-                skeleton={
+            {/* ERROR STATE */}
+            {!loading && error && (
+                <p className="text-center text-gray-400 text-sm mt-16">
+                    {error}
+                </p>
+            )}
+
+            {/* NOTES GRID — cards fade in staggered via NoteCard (variants.rise) */}
+            {!loading && !error && notes.length > 0 && (
+                <>
+                    <p className="text-xs text-gray-400 mb-4">
+                        {total} note{total === 1 ? "" : "s"} in your collection
+                    </p>
                     <div className="columns-1 md:columns-2 lg:columns-3 gap-4">
-                        <SkeletonBlock className="h-24 w-full break-inside-avoid mb-4" />
-                        <SkeletonBlock className="h-40 w-full break-inside-avoid mb-4" />
-                        <SkeletonBlock className="h-24 w-full break-inside-avoid mb-4" />
-                        <SkeletonBlock className="h-32 w-full break-inside-avoid mb-4" />
+                        {notes.map((note, index) => (
+                            <NoteCard
+                                key={note.messageId}
+                                note={note}
+                                index={index}
+                                onDelete={() =>
+                                    handleRemove(note.messageId)
+                                }
+                            />
+                        ))}
                     </div>
-                }
-            >
-                {error ? (
-                    <p className="text-center text-gray-400 text-sm mt-16">
-                        {error}
-                    </p>
-                ) : notes.length > 0 ? (
-                    <>
-                        <p className="text-xs text-gray-400 mb-4">
-                            {total} note{total === 1 ? "" : "s"} in your collection
-                        </p>
-                        <div className="columns-1 md:columns-2 lg:columns-3 gap-4">
-                            {notes.map((note, index) => (
-                                <NoteCard
-                                    key={note.messageId}
-                                    note={note}
-                                    index={index}
-                                    onDelete={() =>
-                                        handleRemove(note.messageId)
-                                    }
-                                />
-                            ))}
-                        </div>
-                    </>
-                ) : (
-                    <p className="text-center text-gray-400 text-sm mt-16">
-                        No notes in your collection yet.
-                    </p>
-                )}
-            </ContentSwap>
+                </>
+            )}
+
+            {/* EMPTY STATE */}
+            {!loading && !error && notes.length === 0 && (
+                <p className="text-center text-gray-400 text-sm mt-16">
+                    No notes in your collection yet.
+                </p>
+            )}
         </main>
     )
 }

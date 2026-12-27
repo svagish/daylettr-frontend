@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react"
 import { NoteCard } from "../components/NoteCard"
-import { ContentSwap, SkeletonBlock } from "../components/ContentSwap"
 import { getYesterdayNotes } from "../api/messageService"
 
 export const YesterdayNotes = ({ onBack }) => {
@@ -39,38 +38,30 @@ export const YesterdayNotes = ({ onBack }) => {
                 </h2>
             </div>
 
-            <ContentSwap
-                loading={loading}
-                skeleton={
-                    <div className="columns-1 md:columns-2 lg:columns-3 gap-4">
-                        <SkeletonBlock className="h-24 w-full break-inside-avoid mb-4" />
-                        <SkeletonBlock className="h-40 w-full break-inside-avoid mb-4" />
-                        <SkeletonBlock className="h-24 w-full break-inside-avoid mb-4" />
-                        <SkeletonBlock className="h-32 w-full break-inside-avoid mb-4" />
-                    </div>
-                }
-            >
-                {notes.length > 0 ? (
-                    <>
-                        <p className="text-xs text-gray-400 mb-4">
-                            {total} notes shared yesterday
-                        </p>
-                        <div className="columns-1 md:columns-2 lg:columns-3 gap-4">
-                            {notes.map((note, index) => (
-                                <NoteCard
-                                    key={note.id}
-                                    note={note}
-                                    index={index}
-                                />
-                            ))}
-                        </div>
-                    </>
-                ) : (
-                    <p className="text-center text-gray-400 text-sm mt-16">
-                        No notes from yesterday yet.
+            {/* NOTES GRID — cards fade in staggered via NoteCard (variants.rise) */}
+            {!loading && notes.length > 0 && (
+                <>
+                    <p className="text-xs text-gray-400 mb-4">
+                        {total} notes shared yesterday
                     </p>
-                )}
-            </ContentSwap>
+                    <div className="columns-1 md:columns-2 lg:columns-3 gap-4">
+                        {notes.map((note, index) => (
+                            <NoteCard
+                                key={note.id}
+                                note={note}
+                                index={index}
+                            />
+                        ))}
+                    </div>
+                </>
+            )}
+
+            {/* EMPTY STATE */}
+            {!loading && notes.length === 0 && (
+                <p className="text-center text-gray-400 text-sm mt-16">
+                    No notes from yesterday yet.
+                </p>
+            )}
         </main>
     )
 }
