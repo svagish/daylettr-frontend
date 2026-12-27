@@ -200,8 +200,6 @@ export const DaylettrPage = () => {
                                                 note={inspiring}
                                                 loading={inspiringLoading}
                                                 notFound={inspiringNotFound}
-                                                onClickAdd={() => {}}
-                                                onClickRemove={() => {}}
                                             />
                                         </div>
                                     </PageTransition>
