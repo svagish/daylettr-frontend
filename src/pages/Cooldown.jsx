@@ -138,8 +138,11 @@ export const Cooldown = ({ streak = 0, wordsShared, onYesterday, lastPostedAt, r
                     <div
                         className={card}
                         title={
-                            feelings && feelings.feelings.length
-                                ? feelings.feelings.join(", ")
+                            feelings
+                                ? feelings.gist ||
+                                  (feelings.feelings.length
+                                      ? `Feelings today: ${feelings.feelings.join(", ")}`
+                                      : undefined)
                                 : undefined
                         }
                     >
