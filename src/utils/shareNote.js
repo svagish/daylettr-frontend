@@ -1,28 +1,43 @@
 import { domToBlob } from "modern-screenshot"
+import { CARD_W, CARD_H } from "../components/ShareCard"
 
-export const SHARE_WIDTH = 600
-export const SHARE_SCALE = 2
-
-export const isShareFilesSupported = () =>
-    typeof navigator.canShare === "function" && navigator.canShare({ files: true })
+const FILE_NAME = "daylettr-note.png"
 
 /**
- * Snapshot the (off-screen) share card into a PNG blob.
- * `domToBlob` reads computed styles and lets the browser render the clone,
- * so Tailwind v4 `oklch()` colors work with no CSS-parsing layer.
+ * Snapshot the (off-screen) share card into a high-res PNG blob.
+ * The card is 1280x720 CSS px; scale: 2 renders at 2560x1440 so it
+ * stays crisp in chat apps and on Retina displays.
  *
- * No `workerUrl`: Vite's default assetsInlineLimit inlines the 1.8KB
- * worker script as a data: URL, which browsers reject for `new Worker`,
- * so the library would just warn and fall back to the main thread anyway.
- * The card's only asset is a small same-origin image, so main-thread
+ * No `workerUrl`: Vite's default assetsInlineLimit inlines the worker
+ * script as a data: URL, which browsers reject for `new Worker`, so the
+ * library would just warn and fall back to the main thread anyway.
+ * The card's only asset is a same-origin image, so main-thread
  * embedding is fine (and the blob is pre-generated, off the click path).
  */
-export const captureShareBlob = (node, isDark) =>
+export const captureShareBlob = (node) =>
     domToBlob(node, {
-        scale: SHARE_SCALE,
-        width: SHARE_WIDTH,
-        backgroundColor: isDark ? "#18181b" : "#fafafa",
+        width: CARD_W,
+        height: CARD_H,
+        scale: 2,
+        type: "image/png",
+        backgroundColor: "#faf8f4",
     })
+
+/**
+ * True when `navigator.share({ files })` can open the native share sheet
+ * with an image — Android/iOS mobile browsers on a secure context.
+ *
+ * NOTE: `files` in the probe must be a `File[]`, not `true` (spec), so
+ * an empty probe File is passed.
+ */
+export const isNativeShareAvailable = () => {
+    if (typeof navigator.canShare !== "function") return false
+    try {
+        return navigator.canShare({ files: [new File([""], FILE_NAME, { type: "image/png" })] })
+    } catch {
+        return false
+    }
+}
 
 /**
  * Native share sheet on supporting (mobile) browsers.
@@ -30,8 +45,19 @@ export const captureShareBlob = (node, isDark) =>
  * async capture work (see RevealNote's pre-generated blob).
  */
 export const shareNoteBlob = async (blob) => {
-    const file = new File([blob], "daylettr-note.png", { type: blob.type })
-    await navigator.share({ files: [file] })
+    const file = new File([blob], FILE_NAME, { type: "image/png" })
+    await navigator.share({ files: [file], title: "Daylettr" })
+}
+
+/**
+ * Copy the PNG to the clipboard (Chrome, Safari).
+ * Firefox desktop doesn't support clipboard images, hence download
+ * stays the universal fallback.
+ */
+export const copyNoteBlob = async (blob) => {
+    await navigator.clipboard.write([
+        new ClipboardItem({ "image/png": new File([blob], FILE_NAME, { type: "image/png" }) }),
+    ])
 }
 
 /**
@@ -41,7 +67,7 @@ export const downloadNoteBlob = (blob) => {
     const url = URL.createObjectURL(blob)
     const anchor = document.createElement("a")
     anchor.href = url
-    anchor.download = "daylettr-note.png"
+    anchor.download = FILE_NAME
     document.body.appendChild(anchor)
     anchor.click()
     anchor.remove()

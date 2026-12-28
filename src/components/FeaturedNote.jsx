@@ -4,7 +4,7 @@ import { ShareCard } from "./ShareCard"
 import {
     captureShareBlob,
     downloadNoteBlob,
-    isShareFilesSupported,
+    isNativeShareAvailable,
     shareNoteBlob,
 } from "../utils/shareNote"
 import {
@@ -18,9 +18,6 @@ export const FeaturedNote = ({ note, loading = false, notFound = false }) => {
     const [sharing, setSharing] = useState(false)
     const cardRef = useRef(null)
     const blobRef = useRef(null)
-    const capturedDarkRef = useRef(null)
-
-    const isDarkNow = () => document.documentElement.classList.contains("dark")
 
     // Server is source of truth: sync bookmark state when the note loads.
     useEffect(() => {
@@ -33,21 +30,15 @@ export const FeaturedNote = ({ note, loading = false, notFound = false }) => {
     // Pre-generate the share snapshot so the share click is a pure user
     // gesture (Safari rejects navigator.share if the handler does async work
     // first). Second pass after document.fonts.ready is authoritative.
+    // The card is light-theme only (brand mockup), so no theme re-capture.
     useEffect(() => {
         blobRef.current = null
         if (!cardRef.current) return
         let cancelled = false
-        const dark = isDarkNow()
-        capturedDarkRef.current = dark
-        captureShareBlob(cardRef.current, dark)
+        captureShareBlob(cardRef.current)
             .catch(() => null)
             .then(() => document.fonts?.ready)
-            .then(() => {
-                if (cancelled) return null
-                const d = isDarkNow()
-                capturedDarkRef.current = d
-                return captureShareBlob(cardRef.current, d)
-            })
+            .then(() => (cancelled ? null : captureShareBlob(cardRef.current)))
             .then((blob) => {
                 if (!cancelled && blob) blobRef.current = blob
             })
@@ -77,12 +68,10 @@ export const FeaturedNote = ({ note, loading = false, notFound = false }) => {
         if (sharing || !cardRef.current) return
         setSharing(true)
         try {
-            const dark = isDarkNow()
-            // Re-capture if the theme flipped since the pre-generated blob.
-            const blob =
-                (capturedDarkRef.current === dark && blobRef.current) ||
-                (await captureShareBlob(cardRef.current, dark))
-            if (isShareFilesSupported()) {
+            // Degraded path: pre-capture not finished yet (rare) — capture
+            // here. May lose Safari's gesture requirement; acceptable.
+            const blob = blobRef.current ?? (await captureShareBlob(cardRef.current))
+            if (isNativeShareAvailable()) {
                 await shareNoteBlob(blob)
             } else {
                 downloadNoteBlob(blob)
@@ -228,7 +217,7 @@ export const FeaturedNote = ({ note, loading = false, notFound = false }) => {
                                 pointerEvents: "none",
                             }}
                         >
-                            <ShareCard ref={cardRef} note={note} />
+                            <ShareCard ref={cardRef} content={note.content} />
                         </div>
                     </>
                 ) : null}

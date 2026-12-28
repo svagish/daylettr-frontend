@@ -6,8 +6,9 @@ import { WriteNoteFooter } from "../components/WriteNoteFooter"
 import { ShareCard } from "../components/ShareCard"
 import {
     captureShareBlob,
+    copyNoteBlob,
     downloadNoteBlob,
-    isShareFilesSupported,
+    isNativeShareAvailable,
     shareNoteBlob,
 } from "../utils/shareNote"
 
@@ -26,26 +27,29 @@ export const RevealNote = ({
 
     // Pre-generate the snapshot so the share click is a pure user gesture
     // (Safari rejects navigator.share if the handler does async work first).
-    // First pass is slow (font/image embedding) and warms the browser font
-    // cache; the second pass after document.fonts.ready is authoritative.
+    // The card is light-theme only (brand mockup), so it no longer depends
+    // on darkMode — re-capture only happens when the note changes.
+    // First pass is slow (font/image embedding); the second pass after
+    // document.fonts.ready is authoritative.
     useEffect(() => {
         blobRef.current = null
         let cancelled = false
 
-        const firstPass = captureShareBlob(cardRef.current, darkMode).catch(
-            () => null
-        )
-        firstPass
+        captureShareBlob(cardRef.current)
             .then(() => document.fonts?.ready)
-            .then(() => captureShareBlob(cardRef.current, darkMode))
+            .then(() => captureShareBlob(cardRef.current))
             .then((blob) => {
                 if (!cancelled && blob) blobRef.current = blob
             })
+            .catch(() => {})
 
         return () => {
             cancelled = true
         }
-    }, [note, darkMode])
+    }, [note])
+
+    const captureNow = async () =>
+        blobRef.current ?? (await captureShareBlob(cardRef.current))
 
     const handleShare = async () => {
         if (sharing || !cardRef.current) return
@@ -53,18 +57,36 @@ export const RevealNote = ({
         try {
             // Degraded path: pre-capture not finished yet (rare) — capture
             // here. May lose Safari's gesture requirement; acceptable.
-            const blob =
-                blobRef.current ??
-                (await captureShareBlob(cardRef.current, darkMode))
-            if (isShareFilesSupported()) {
-                await shareNoteBlob(blob)
-            } else {
-                downloadNoteBlob(blob)
-            }
+            const blob = await captureNow()
+            await shareNoteBlob(blob)
         } catch (err) {
             // AbortError = user dismissed the share sheet — not an error.
             if (err?.name !== "AbortError")
                 console.error("Sharing note failed:", err)
+        } finally {
+            setSharing(false)
+        }
+    }
+
+    const handleDownload = async () => {
+        if (sharing || !cardRef.current) return
+        setSharing(true)
+        try {
+            downloadNoteBlob(await captureNow())
+        } catch (err) {
+            console.error("Downloading note image failed:", err)
+        } finally {
+            setSharing(false)
+        }
+    }
+
+    const handleCopy = async () => {
+        if (sharing || !cardRef.current) return
+        setSharing(true)
+        try {
+            await copyNoteBlob(await captureNow())
+        } catch (err) {
+            console.error("Copying note image failed:", err)
         } finally {
             setSharing(false)
         }
@@ -75,7 +97,10 @@ export const RevealNote = ({
             <RevealedNote note={note} />
             <NoteActions
                 onShare={handleShare}
+                onDownload={handleDownload}
+                onCopy={handleCopy}
                 sharing={sharing}
+                canNativeShare={isNativeShareAvailable()}
                 collected={collected}
                 onToggleCollection={onToggleCollection}
             />
@@ -97,7 +122,7 @@ export const RevealNote = ({
                     pointerEvents: "none",
                 }}
             >
-                <ShareCard ref={cardRef} note={note} />
+                <ShareCard ref={cardRef} content={note.content} />
             </div>
         </div>
     )
