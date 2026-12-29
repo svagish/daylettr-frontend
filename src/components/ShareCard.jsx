@@ -35,8 +35,8 @@ export const ShareCard = forwardRef(({ content }, ref) => (
 
         {/* header */}
         <div className="relative flex items-center gap-5">
-            <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-white shadow-md">
-                <img src={dayLettrLogo} alt="" className="h-14 w-14 object-contain" />
+            <div className="flex h-20 w-32 items-center justify-center rounded-2xl bg-white shadow-md">
+                <img src={dayLettrLogo} alt="" className="h-14 w-full object-contain" />
             </div>
             <span className="text-6xl font-bold" style={{ fontFamily: "Lora, serif" }}>
                 Daylettr
