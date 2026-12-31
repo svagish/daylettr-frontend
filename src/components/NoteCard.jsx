@@ -16,11 +16,11 @@ export const NoteCard = ({ note, onDelete, index = 0 }) => {
                 ease: eases.out,
                 delay: Math.min(index * 0.05, 0.3),
             }}
-            className="border border-gray-200 dark:border-gray-700 rounded-2xl p-5 break-inside-avoid mb-4 relative"
+            className="border border-gray-200 dark:border-gray-700 rounded-2xl p-4 sm:p-5 break-inside-avoid mb-4 relative"
         >
             {onDelete && (
                 <button
-                    className="absolute middle-3 right-3 p-1 rounded-full text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition-colors"
+                    className="absolute top-3 right-3 p-1 rounded-full text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition-colors"
                     aria-label="Remove from collection"
                     title="Remove from collection"
                     onClick={onDelete}
@@ -28,7 +28,7 @@ export const NoteCard = ({ note, onDelete, index = 0 }) => {
                     <Trash2 size={16} />
                 </button>
             )}
-            <p className="text-sm leading-relaxed text-gray-800 dark:text-gray-200">
+            <p className="text-sm leading-relaxed text-gray-800 dark:text-gray-200 pr-7">
                 {note.content}
             </p>
         </motion.div>
