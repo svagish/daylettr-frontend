@@ -15,7 +15,7 @@ export const Header = ({ onOpenCollection, streak }) => {
             <button
                 onClick={onOpenCollection}
                 title="View collection"
-                className="fixed top-4 left-6 z-50 group flex items-center gap-2 text-xs font-medium text-zinc-400 hover:text-zinc-800 dark:text-zinc-500 dark:hover:text-zinc-200 transition-colors"
+                className="fixed top-3 left-3 sm:top-4 sm:left-6 z-50 group flex items-center gap-2 text-xs font-medium text-zinc-400 hover:text-zinc-800 dark:text-zinc-500 dark:hover:text-zinc-200 transition-colors"
             >
                 <div className="p-2 bg-white dark:bg-zinc-800 rounded-full shadow-sm border border-zinc-100 dark:border-zinc-700 group-hover:border-zinc-300 dark:group-hover:border-zinc-600 transition-colors">
                     <svg
@@ -36,9 +36,9 @@ export const Header = ({ onOpenCollection, streak }) => {
 
             {/* STREAK BADGE (top-right)*/}
             {streak && (
-                <div className="fixed top-4 right-6 z-50 flex items-center gap-2">
+                <div className="fixed top-3 right-3 sm:top-4 sm:right-6 z-50 flex items-center gap-2">
                     {streak.postedToday && (
-                        <span className="text-xs font-medium px-2 py-1 rounded-full bg-amber-50 text-amber-600 dark:bg-amber-900/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                        <span className="hidden sm:inline-flex text-xs font-medium px-2 py-1 rounded-full bg-amber-50 text-amber-600 dark:bg-amber-900/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
                             Written today
                         </span>
                     )}
@@ -122,7 +122,7 @@ export const Header = ({ onOpenCollection, streak }) => {
                 </div>
             )}
 
-            <header className="w-full px-6 py-4 flex justify-center items-center">
+            <header className="w-full px-12 sm:px-6 py-4 flex justify-center items-center">
                 <div className="flex flex-col items-center" title={mood?.summary || undefined}>
                     <span className="text-xs tracking-widest text-gray-400 uppercase">
                         Internet Mood Today
