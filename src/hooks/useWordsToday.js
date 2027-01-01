@@ -16,8 +16,18 @@ export const useWordsToday = () => {
     }, [])
 
     useEffect(() => {
-        refresh()
-    }, [refresh])
+        let cancelled = false
+        getWordsToday()
+            .then((data) => {
+                if (!cancelled) setWordsToday(data.wordsSharedToday)
+            })
+            .catch((err) => {
+                console.error(err)
+            })
+        return () => {
+            cancelled = true
+        }
+    }, [])
 
     return { wordsToday, refresh }
 }

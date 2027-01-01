@@ -200,6 +200,7 @@ export const DaylettrPage = () => {
                                                 note={inspiring}
                                                 loading={inspiringLoading}
                                                 notFound={inspiringNotFound}
+                                                darkMode={isDark}
                                             />
                                         </div>
                                     </PageTransition>
@@ -240,6 +241,7 @@ export const DaylettrPage = () => {
                                             reason={cooldownReason}
                                             streak={streak?.currentStreak ?? 0}
                                             wordsShared={wordsToday}
+                                            darkMode={isDark}
                                         />
                                     </PageTransition>
                                 )}

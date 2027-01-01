@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import { RevealedNote } from "../components/RevealedNote"
 import { NoteActions } from "../components/NoteActions"
 import { MotivationSlider } from "../components/MotivationSlider"
@@ -22,47 +22,25 @@ export const RevealNote = ({
     onToggleCollection,
 }) => {
     const cardRef = useRef(null)
-    const blobRef = useRef(null)
     const [sharing, setSharing] = useState(false)
+    const theme = darkMode ? "dark" : "light"
 
-    // Pre-generate the snapshot so the share click is a pure user gesture
-    // (Safari rejects navigator.share if the handler does async work first).
-    // The card is light-theme only (brand mockup), so it no longer depends
-    // on darkMode — re-capture only happens when the note changes.
-    // First pass is slow (font/image embedding); the second pass after
-    // document.fonts.ready is authoritative.
-    useEffect(() => {
-        blobRef.current = null
-        let cancelled = false
-
-        captureShareBlob(cardRef.current)
-            .then(() => document.fonts?.ready)
-            .then(() => captureShareBlob(cardRef.current))
-            .then((blob) => {
-                if (!cancelled && blob) blobRef.current = blob
-            })
-            .catch(() => {})
-
-        return () => {
-            cancelled = true
-        }
-    }, [note])
-
-    const captureNow = async () =>
-        blobRef.current ?? (await captureShareBlob(cardRef.current))
+    // Capture on demand (no pre-generation): fonts/logo are already cached
+    // by the time the user clicks, so a capture here is cheap (~100–300 ms).
+    const captureNow = () => captureShareBlob(cardRef.current, theme)
 
     const handleShare = async () => {
         if (sharing || !cardRef.current) return
         setSharing(true)
         try {
-            // Degraded path: pre-capture not finished yet (rare) — capture
-            // here. May lose Safari's gesture requirement; acceptable.
             const blob = await captureNow()
             await shareNoteBlob(blob)
         } catch (err) {
             // AbortError = user dismissed the share sheet — not an error.
-            if (err?.name !== "AbortError")
-                console.error("Sharing note failed:", err)
+            // Anything else (e.g. browser refused navigator.share after the
+            // async capture) is rethrown so the caller can fall back to the
+            // Download/Copy menu.
+            if (err?.name !== "AbortError") throw err
         } finally {
             setSharing(false)
         }
@@ -122,7 +100,7 @@ export const RevealNote = ({
                     pointerEvents: "none",
                 }}
             >
-                <ShareCard ref={cardRef} content={note.content} />
+                <ShareCard ref={cardRef} content={note.content} theme={theme} />
             </div>
         </div>
     )
