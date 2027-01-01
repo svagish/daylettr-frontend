@@ -41,7 +41,7 @@ export const ShareCard = forwardRef(function ShareCard({ content, theme = "light
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
-                padding: "190px 0 72px",
+                padding: "190px 0 48px",
                 overflow: "hidden",
             }}
         >
@@ -53,7 +53,7 @@ export const ShareCard = forwardRef(function ShareCard({ content, theme = "light
 
             <div
                 style={{
-                    marginTop: 64,
+                    marginTop: 1,
                     fontFamily: SERIF,
                     fontSize: 54,
                     lineHeight: 1.1,
@@ -65,7 +65,7 @@ export const ShareCard = forwardRef(function ShareCard({ content, theme = "light
 
             <div
                 style={{
-                    marginTop: 100,
+                    marginTop: 32,
                     width: 800,
                     minHeight: 340,
                     boxSizing: "border-box",
@@ -107,10 +107,9 @@ export const ShareCard = forwardRef(function ShareCard({ content, theme = "light
                 </div>
             </div>
 
-            <div style={{ flex: 1 }} />
-
             <div
                 style={{
+                    marginTop: 40,
                     padding: "14px 36px",
                     border: `2px solid ${t.pillBorder}`,
                     background: t.pillBg,
