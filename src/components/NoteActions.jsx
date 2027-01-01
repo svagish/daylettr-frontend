@@ -40,7 +40,14 @@ export const NoteActions = ({
         if (sharing) return
         // Native share sheet on mobile (Android/iOS) — the industry standard.
         if (canNativeShare) {
-            onShare()
+            try {
+                await onShare()
+            } catch (err) {
+                // AbortError = user dismissed the share sheet — not an error.
+                // Anything else (e.g. browser refused navigator.share after
+                // the async capture) → fall back to the explicit menu.
+                if (err?.name !== "AbortError") setMenuOpen(true)
+            }
             return
         }
         // Desktop / no Web Share API: small popover with explicit actions.

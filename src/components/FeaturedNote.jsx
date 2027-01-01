@@ -21,7 +21,6 @@ export const FeaturedNote = ({ note, loading = false, notFound = false }) => {
     const [menuOpen, setMenuOpen] = useState(false)
     const [copied, setCopied] = useState(false)
     const cardRef = useRef(null)
-    const blobRef = useRef(null)
     const menuRef = useRef(null)
 
     const canNativeShare = isNativeShareAvailable()
@@ -32,26 +31,6 @@ export const FeaturedNote = ({ note, loading = false, notFound = false }) => {
         isCollected(note.messageId)
             .then(setCollected)
             .catch((err) => console.error(err))
-    }, [note])
-
-    // Pre-generate the share snapshot so the share click is a pure user
-    // gesture (Safari rejects navigator.share if the handler does async work
-    // first). Second pass after document.fonts.ready is authoritative.
-    // The card is light-theme only (brand mockup), so no theme re-capture.
-    useEffect(() => {
-        blobRef.current = null
-        if (!cardRef.current) return
-        let cancelled = false
-        captureShareBlob(cardRef.current)
-            .catch(() => null)
-            .then(() => document.fonts?.ready)
-            .then(() => (cancelled ? null : captureShareBlob(cardRef.current)))
-            .then((blob) => {
-                if (!cancelled && blob) blobRef.current = blob
-            })
-        return () => {
-            cancelled = true
-        }
     }, [note])
 
     // Close the desktop fallback menu on outside click / Escape.
@@ -93,21 +72,24 @@ export const FeaturedNote = ({ note, loading = false, notFound = false }) => {
         }
     }
 
-    const captureNow = async () =>
-        blobRef.current ?? (await captureShareBlob(cardRef.current))
+    // Capture on demand (no pre-generation): fonts/logo are already cached
+    // by the time the user clicks, so a capture here is cheap (~100–300 ms).
+    const captureNow = () => captureShareBlob(cardRef.current)
 
     async function handleShare() {
         if (sharing || !cardRef.current) return
         setSharing(true)
         try {
-            // Degraded path: pre-capture not finished yet (rare) — capture
-            // here. May lose Safari's gesture requirement; acceptable.
             const blob = await captureNow()
             await shareNoteBlob(blob)
         } catch (err) {
             // AbortError = user dismissed the share sheet — not an error.
-            if (err?.name !== "AbortError")
+            // Anything else (e.g. browser refused navigator.share after the
+            // async capture) → open the Download/Copy menu as fallback.
+            if (err?.name !== "AbortError") {
                 console.error("Sharing note failed:", err)
+                setMenuOpen(true)
+            }
         } finally {
             setSharing(false)
         }
