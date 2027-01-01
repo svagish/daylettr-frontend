@@ -23,10 +23,11 @@ export const RevealNote = ({
 }) => {
     const cardRef = useRef(null)
     const [sharing, setSharing] = useState(false)
+    const theme = darkMode ? "dark" : "light"
 
     // Capture on demand (no pre-generation): fonts/logo are already cached
     // by the time the user clicks, so a capture here is cheap (~100–300 ms).
-    const captureNow = () => captureShareBlob(cardRef.current)
+    const captureNow = () => captureShareBlob(cardRef.current, theme)
 
     const handleShare = async () => {
         if (sharing || !cardRef.current) return
@@ -99,7 +100,7 @@ export const RevealNote = ({
                     pointerEvents: "none",
                 }}
             >
-                <ShareCard ref={cardRef} content={note.content} />
+                <ShareCard ref={cardRef} content={note.content} theme={theme} />
             </div>
         </div>
     )

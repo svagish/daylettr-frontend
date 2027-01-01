@@ -1,75 +1,80 @@
 import { domToBlob } from "modern-screenshot"
-import { CARD_W, CARD_H } from "../components/ShareCard"
+import { CARD_W, CARD_H, SCALE, themeBg } from "./shareCardConfig"
 
 const FILE_NAME = "daylettr-note.png"
+const SITE = "daylettr.com"
 
 /**
- * Snapshot the (off-screen) share card into a high-res PNG blob.
- * The card is 1280x720 CSS px; scale: 2 renders at 2560x1440 so it
- * stays crisp in chat apps and on Retina displays.
- *
- * No `workerUrl`: Vite's default assetsInlineLimit inlines the worker
- * script as a data: URL, which browsers reject for `new Worker`, so the
- * library would just warn and fall back to the main thread anyway.
- * The card's only asset is a same-origin image, so main-thread
- * embedding is fine (and the blob is pre-generated, off the click path).
+ * Snapshot the off-screen ShareCard into a PNG blob.
+ * `theme` must match the card's own theme so the capture's background
+ * matches the card's background (avoids a transparent/white halo).
  */
-export const captureShareBlob = (node) =>
+export const captureShareBlob = (node, theme = "light") =>
     domToBlob(node, {
         width: CARD_W,
         height: CARD_H,
-        scale: 2,
+        scale: SCALE,
         type: "image/png",
-        backgroundColor: "#faf8f4",
+        backgroundColor: themeBg(theme),
     })
 
 /**
- * True when `navigator.share({ files })` can open the native share sheet
- * with an image — Android/iOS mobile browsers on a secure context.
- *
- * NOTE: `files` in the probe must be a `File[]`, not `true` (spec), so
- * an empty probe File is passed.
+ * True when navigator.share exists AND can carry files (the share sheet on
+ * Android Chrome / iOS Safari). navigator.canShare needs a real File[] to
+ * probe, so we build a tiny throwaway one.
  */
 export const isNativeShareAvailable = () => {
-    if (typeof navigator.canShare !== "function") return false
     try {
-        return navigator.canShare({ files: [new File([""], FILE_NAME, { type: "image/png" })] })
+        if (typeof navigator === "undefined" || !navigator.share) return false
+        if (typeof navigator.canShare === "function") {
+            return navigator.canShare({
+                files: [new File([""], FILE_NAME, { type: "image/png" })],
+            })
+        }
+        // Older Safari: no canShare, but navigator.share supports files.
+        return !!navigator.canShare || true
     } catch {
         return false
     }
 }
 
 /**
- * Native share sheet on supporting (mobile) browsers.
- * Must be called from a user gesture — keep the click handler free of
- * async capture work (see RevealNote's pre-generated blob).
+ * Open the native share sheet with the note image. AbortError (user
+ * dismissed the sheet) is propagated so the caller can treat it as a
+ * no-op; everything else throws so the caller can fall back to the
+ * Download/Copy menu.
  */
-export const shareNoteBlob = async (blob) => {
+export async function shareNoteBlob(blob) {
     const file = new File([blob], FILE_NAME, { type: "image/png" })
-    await navigator.share({ files: [file], title: "Daylettr" })
+    if (typeof navigator.canShare === "function") {
+        if (!navigator.canShare({ files: [file] })) {
+            throw new Error("Files not shareable in this browser")
+        }
+    }
+    await navigator.share({ files: [file], title: "Daylettr", text: SITE })
 }
 
 /**
- * Copy the PNG to the clipboard (Chrome, Safari).
- * Firefox desktop doesn't support clipboard images, hence download
- * stays the universal fallback.
+ * Copy the note image to the clipboard. Throws when ClipboardItem or
+ * clipboard.write is unavailable (or the permission is denied).
  */
-export const copyNoteBlob = async (blob) => {
+export async function copyNoteBlob(blob) {
+    if (typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) {
+        throw new Error("Clipboard image writing is not supported")
+    }
     await navigator.clipboard.write([
-        new ClipboardItem({ "image/png": new File([blob], FILE_NAME, { type: "image/png" }) }),
+        new ClipboardItem({ "image/png": blob }),
     ])
 }
 
-/**
- * Desktop / no-Web-Share fallback: download the PNG.
- */
-export const downloadNoteBlob = (blob) => {
+/** Trigger a browser download of the note image. */
+export function downloadNoteBlob(blob) {
     const url = URL.createObjectURL(blob)
-    const anchor = document.createElement("a")
-    anchor.href = url
-    anchor.download = FILE_NAME
-    document.body.appendChild(anchor)
-    anchor.click()
-    anchor.remove()
-    URL.revokeObjectURL(url)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = FILE_NAME
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

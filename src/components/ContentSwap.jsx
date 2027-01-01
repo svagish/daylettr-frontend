@@ -1,6 +1,8 @@
 import { motion, AnimatePresence } from "framer-motion"
 import { durations, eases, variants } from "../utils/motion"
 
+const MotionDiv = motion.div
+
 // A pulsing placeholder block. Every skeleton in the app is built from this so
 // loading states look identical and reserve the same space (no layout shift).
 export const SkeletonBlock = ({ className = "" }) => (
@@ -16,7 +18,7 @@ export const SkeletonBlock = ({ className = "" }) => (
 export const ContentSwap = ({ loading, skeleton, children }) => (
     <AnimatePresence mode="wait" initial={false}>
         {loading ? (
-            <motion.div
+            <MotionDiv
                 key="skeleton"
                 variants={variants.fade}
                 initial="initial"
@@ -25,9 +27,9 @@ export const ContentSwap = ({ loading, skeleton, children }) => (
                 transition={{ duration: durations.normal, ease: eases.out }}
             >
                 {skeleton}
-            </motion.div>
+            </MotionDiv>
         ) : (
-            <motion.div
+            <MotionDiv
                 key="content"
                 variants={variants.fade}
                 initial="initial"
@@ -36,7 +38,7 @@ export const ContentSwap = ({ loading, skeleton, children }) => (
                 transition={{ duration: durations.normal, ease: eases.out }}
             >
                 {children}
-            </motion.div>
+            </MotionDiv>
         )}
     </AnimatePresence>
 )

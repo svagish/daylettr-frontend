@@ -39,7 +39,7 @@ function useCountdown(lastPostedAt) {
     return timeLeft
 }
 
-export const Cooldown = ({ streak = 0, wordsShared, onYesterday, lastPostedAt, reason = "existing" }) => {
+export const Cooldown = ({ streak = 0, wordsShared, onYesterday, lastPostedAt, reason = "existing", darkMode = false }) => {
     const timeLeft = useCountdown(lastPostedAt)
     // Cooldown-page metrics: fetched here (not the parent) so the page shows
     // community stats. Each hook serves the visitor's cached value for today
@@ -168,6 +168,7 @@ export const Cooldown = ({ streak = 0, wordsShared, onYesterday, lastPostedAt, r
                     note={inspiring}
                     loading={inspiringLoading}
                     notFound={inspiringNotFound}
+                    darkMode={darkMode}
                 />
 
                 <button

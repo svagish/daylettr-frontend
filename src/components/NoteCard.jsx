@@ -2,11 +2,13 @@ import { motion } from "framer-motion"
 import { Trash2 } from "lucide-react"
 import { durations, eases, variants } from "../utils/motion"
 
+const MotionDiv = motion.div
+
 // badge can be "most_inspiring", "highly_rated", or null
 // index: position in the list, used for a small staggered cascade-in.
 export const NoteCard = ({ note, onDelete, index = 0 }) => {
     return (
-        <motion.div
+        <MotionDiv
             variants={variants.rise}
             initial="initial"
             animate="animate"
@@ -31,6 +33,6 @@ export const NoteCard = ({ note, onDelete, index = 0 }) => {
             <p className="text-sm leading-relaxed text-gray-800 dark:text-gray-200 pr-7">
                 {note.content}
             </p>
-        </motion.div>
+        </MotionDiv>
     )
 }

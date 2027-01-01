@@ -15,7 +15,13 @@ import {
     removeFromCollection,
 } from "../api/collectionService"
 
-export const FeaturedNote = ({ note, loading = false, notFound = false }) => {
+export const FeaturedNote = ({
+    note,
+    loading = false,
+    notFound = false,
+    darkMode = false,
+}) => {
+    const theme = darkMode ? "dark" : "light"
     const [collected, setCollected] = useState(false)
     const [sharing, setSharing] = useState(false)
     const [menuOpen, setMenuOpen] = useState(false)
@@ -74,7 +80,7 @@ export const FeaturedNote = ({ note, loading = false, notFound = false }) => {
 
     // Capture on demand (no pre-generation): fonts/logo are already cached
     // by the time the user clicks, so a capture here is cheap (~100–300 ms).
-    const captureNow = () => captureShareBlob(cardRef.current)
+    const captureNow = () => captureShareBlob(cardRef.current, theme)
 
     async function handleShare() {
         if (sharing || !cardRef.current) return
@@ -301,7 +307,7 @@ export const FeaturedNote = ({ note, loading = false, notFound = false }) => {
                                 pointerEvents: "none",
                             }}
                         >
-                            <ShareCard ref={cardRef} content={note.content} />
+                            <ShareCard ref={cardRef} content={note.content} theme={theme} />
                         </div>
                     </>
                 ) : null}

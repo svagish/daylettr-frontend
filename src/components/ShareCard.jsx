@@ -1,77 +1,138 @@
 import { forwardRef } from "react"
 import dayLettrLogo from "../assets/daylettr-logo.png"
+import { CARD_W, CARD_H, THEMES } from "../utils/shareCardConfig"
 
-export const CARD_W = 1280
-export const CARD_H = 720
+// System-font stacks: Georgia is metric-compatible with Gelasio (the
+// design font), so the card looks the same on Android, where Georgia does
+// not exist. No @fontsource — keeps the bundle free of webfont CSS.
+const SERIF = "Georgia, 'Times New Roman', serif"
+const SANS = "Inter, system-ui, sans-serif"
 
-// Tier sizes are capped so the quote card (with its py-14 padding) plus the
-// fixed chrome (header, caption, footer, root py-12) always fits 720px:
-// the quote may use ~335px max. A 300-char note lands on text-3xl.
-const quoteSize = (t) =>
-    t.length <= 40 ? "text-7xl" : t.length <= 80 ? "text-6xl" : t.length <= 130 ? "text-5xl" : t.length <= 220 ? "text-4xl" : "text-3xl"
+const LOGO_SRC = dayLettrLogo
+// Dark card needs a light logo. null = invert LOGO_SRC with a CSS filter
+// (needs a transparent PNG). Or set a white logo asset here instead.
+const LOGO_SRC_DARK = null
+const SITE = "daylettr-frontend.com"
 
-const dots = {
-    backgroundImage: "radial-gradient(#d8d0c2 2px, transparent 2px)",
-    backgroundSize: "22px 22px",
-}
+// Shrink long notes so they stay inside the card (notes max out at 300 chars).
+const quoteSize = (text) =>
+    text.length <= 40 ? 44 : text.length <= 100 ? 36 : text.length <= 180 ? 32 : 28
 
 /**
- * Fixed 1280x720 (16:9) share card matching the brand mockup.
- * Rendered off-screen by RevealNote and captured by modern-screenshot.
- *
- * Deliberately light-theme only (no `dark:` variants) so the shared image
- * looks identical regardless of the app theme. No motion, no responsive
- * classes: the snapshot must be identical on every capture.
+ * Fixed 1080x1440 (3:4) share card in the light or dark design.
+ * Rendered off-screen by RevealNote / FeaturedNote and captured by
+ * modern-screenshot. No motion, no responsive classes: the snapshot must
+ * be identical on every capture.
  */
-export const ShareCard = forwardRef(({ content }, ref) => (
-    <div
-        ref={ref}
-        style={{ width: CARD_W, height: CARD_H, backgroundColor: "#faf8f4" }}
-        className="relative flex flex-col items-center justify-between overflow-hidden py-12 text-zinc-900"
-    >
-        {/* dot patches */}
-        <div className="absolute right-0 top-0 h-64 w-64 opacity-60" style={dots} />
-        <div className="absolute bottom-0 left-0 h-64 w-64 opacity-60" style={dots} />
+export const ShareCard = forwardRef(function ShareCard({ content, theme = "light" }, ref) {
+    const t = THEMES[theme] ?? THEMES.light
+    const useDarkLogo = theme === "dark" && LOGO_SRC_DARK
+    const logoSrc = useDarkLogo ? LOGO_SRC_DARK : LOGO_SRC
+    const logoFilter = theme === "dark" && !LOGO_SRC_DARK ? t.logoFilter : "none"
 
-        {/* header */}
-        <div className="relative flex items-center gap-5">
-            <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-white shadow-md">
-                <img src={dayLettrLogo} alt="" className="h-14 w-14 object-contain" />
-            </div>
-            <span className="text-6xl font-bold" style={{ fontFamily: "Lora, serif" }}>
-                Daylettr
-            </span>
-        </div>
-
-        {/* caption */}
-        <div className="relative text-center">
-            <span className="text-5xl" style={{ fontFamily: "Caveat, cursive" }}>
-                A note from the person before you...
-            </span>
-            <div className="mx-auto mt-1 h-0.5 w-full rounded-full bg-[#dcc9b0]" />
-        </div>
-
-        {/* quote card */}
+    return (
         <div
-            className="relative flex w-[960px] items-center justify-center rounded-3xl px-16 py-14 text-center"
-            style={{ backgroundColor: "#fdfcf9", boxShadow: "0 12px 40px rgba(60,50,30,0.12)" }}
+            ref={ref}
+            style={{
+                width: CARD_W,
+                height: CARD_H,
+                boxSizing: "border-box",
+                background: t.bg,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                padding: "190px 0 72px",
+                overflow: "hidden",
+            }}
         >
-            <p
-                className={`${quoteSize(content)} font-bold leading-tight`}
-                style={{ fontFamily: "Lora, serif" }}
+            <img
+                src={logoSrc}
+                alt=""
+                style={{ width: 276, height: 138, objectFit: "contain", filter: logoFilter }}
+            />
+
+            <div
+                style={{
+                    marginTop: 64,
+                    fontFamily: SERIF,
+                    fontSize: 54,
+                    lineHeight: 1.1,
+                    color: t.title,
+                }}
             >
-                “{content}”
-            </p>
-        </div>
+                Daylettr
+            </div>
 
-        {/* envelope + footer */}
-        <div className="relative flex flex-col items-center gap-3">
-            <img src={dayLettrLogo} alt="" className="h-24 object-contain" />
-            <span className="text-3xl text-zinc-700">
-                Passed forward on Daylettr · daylettr.com
-            </span>
-        </div>
-    </div>
-))
+            <div
+                style={{
+                    marginTop: 100,
+                    width: 800,
+                    minHeight: 340,
+                    boxSizing: "border-box",
+                    padding: "48px 46px 40px",
+                    display: "flex",
+                    flexDirection: "column",
+                    background: t.cardBg,
+                    border: `2px solid ${t.cardBorder}`,
+                    borderRadius: 30,
+                    boxShadow: t.cardShadow,
+                }}
+            >
+                <div style={{ flex: 1, display: "flex", alignItems: "center" }}>
+                    <p
+                        style={{
+                            margin: 0,
+                            fontFamily: SERIF,
+                            fontStyle: "italic",
+                            fontSize: quoteSize(content),
+                            lineHeight: 1.5,
+                            color: t.quote,
+                            whiteSpace: "pre-wrap",
+                            overflowWrap: "anywhere",
+                        }}
+                    >
+                        “{content}”
+                    </p>
+                </div>
+                <div
+                    style={{
+                        marginTop: 28,
+                        textAlign: "right",
+                        fontFamily: SANS,
+                        fontSize: 25,
+                        color: t.muted,
+                    }}
+                >
+                    — An anonymous note on Daylettr
+                </div>
+            </div>
 
-ShareCard.displayName = "ShareCard"
+            <div style={{ flex: 1 }} />
+
+            <div
+                style={{
+                    padding: "14px 36px",
+                    border: `2px solid ${t.pillBorder}`,
+                    background: t.pillBg,
+                    borderRadius: 999,
+                    fontFamily: SANS,
+                    fontWeight: 500,
+                    fontSize: 26,
+                    color: t.pillText,
+                }}
+            >
+                {SITE}
+            </div>
+            <div
+                style={{
+                    marginTop: 20,
+                    fontFamily: SANS,
+                    fontSize: 22,
+                    color: t.tagline,
+                }}
+            >
+                Reveal one note. Write one note. Keep the chain going.
+            </div>
+        </div>
+    )
+})
