@@ -1,5 +1,5 @@
 import { forwardRef } from "react"
-import dayLettrLogo from "../assets/daylettr-logo.png"
+import dayLettrLogo from "../assets/daylettr-logo.webp"
 import { CARD_W, CARD_H, THEMES } from "../utils/shareCardConfig"
 
 // System-font stacks: Georgia is metric-compatible with Gelasio (the
