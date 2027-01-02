@@ -2,7 +2,8 @@ import { domToBlob } from "modern-screenshot"
 import { CARD_W, CARD_H, SCALE, themeBg } from "./shareCardConfig"
 
 const FILE_NAME = "daylettr-note.png"
-const SITE = "daylettr.com"
+const SITE = "daylettr-frontend.vercel.app"
+const SHARE_TEXT = "Someone left a little note for you <3 Reveal one, write one — " + SITE
 
 /**
  * Snapshot the off-screen ShareCard into a PNG blob.
@@ -51,7 +52,7 @@ export async function shareNoteBlob(blob) {
             throw new Error("Files not shareable in this browser")
         }
     }
-    await navigator.share({ files: [file], title: "Daylettr", text: SITE })
+    await navigator.share({ files: [file], title: "Daylettr", text: SHARE_TEXT })
 }
 
 /**
